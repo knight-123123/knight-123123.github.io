@@ -41,10 +41,9 @@ defaults:
       type: "posts"
     values:
       layout: "post"
-  - scope:
-      path: ""
-    values:
-      layout: "default"
+  # 注意：这里不要再用「path 为空、不限定 type」的兜底默认布局。
+  # 那会把 layout 套到 robots.txt 这类纯文本文件上，输出成整页 HTML，
+  # robots 规则就失效了。所有页面都在自己的 front matter 里显式声明布局。
 
 # 导航
 include: ['_pages']
@@ -52,7 +51,9 @@ include: ['_pages']
 sass:
   sass_dir: _sass
   style: compressed  # 生产环境中压缩 CSS
+  sourcemap: never   # 不要把 .css.map 发布到线上
 
-# 不生成已废弃页面
+# 不生成已废弃页面 / 说明文件
 exclude:
   - staff.html
+  - README.md

@@ -1,6 +1,6 @@
 ---
 layout: default
-title: About
+title: 关于
 ---
 <div class="page-header">
   <h1>关于我</h1>

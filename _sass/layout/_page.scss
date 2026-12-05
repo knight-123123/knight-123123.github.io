@@ -2,6 +2,15 @@
 .page-content {
     padding: 3rem 1.5rem;
   }
+
+  /* 404 页的操作按钮行 */
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+    margin-top: 1rem;
+  }
   
   .page-header {
     margin-bottom: 3rem;

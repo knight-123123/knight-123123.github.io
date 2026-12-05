@@ -69,6 +69,8 @@
     &:checked ~ .nav-links {
       transform: translateY(0) scale(1, 1);
       opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
       will-change: transform, opacity;
     }
     

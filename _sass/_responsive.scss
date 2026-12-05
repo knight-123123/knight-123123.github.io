@@ -1,7 +1,8 @@
 /* 响应式设计 */
 @media (max-width: 1024px) {
     .container {
-      max-width: 95%;
+      max-width: 100%;
+      padding: 0 1.5rem;
     }
     
     .home-content {
@@ -19,6 +20,38 @@
   }
   
   @media (max-width: 768px) {
+    /* 移动端内边距会层层叠加：page-content + container + 卡片，
+       三层加起来能吃掉屏幕宽度的一半，这里统一收掉 */
+    .page-content {
+      padding: 2rem 0 3rem;
+    }
+
+    .container {
+      padding: 0 1.25rem;
+    }
+
+    /* .home-container 自己也带 2rem 内边距，会和 .container 叠加，这里统一成同一组值 */
+    .home-container {
+      padding: 0 1.25rem;
+    }
+
+    .home-content,
+    .page-header {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    .post {
+      padding: 1.25rem;
+      margin: 1.5rem auto 2rem;
+    }
+
+    /* 卡片在窄屏下的内边距也收一点，否则正文会被挤得很窄 */
+    .featured-post-card,
+    .post-card {
+      padding: 1.5rem 1.25rem;
+    }
+
     .nav-toggle-label {
       display: flex;
     }
@@ -37,7 +70,10 @@
       transform: translateY(-8px) scale(1, 0.98);
       transform-origin: top;
       opacity: 0;
-      transition: transform 0.25s ease, opacity 0.2s ease;
+      /* 收起的菜单仍然覆盖在内容上，必须关掉点击与可访问性，否则会挡住下方链接 */
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.2s ease, visibility 0.25s ease;
       box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
       
       li {
@@ -101,7 +137,8 @@
       padding: 3rem 1rem;
       
       .hero-title {
-        font-size: 2rem;
+        /* 2rem 时「欢迎来到我的技术博客」会断成孤零零一个「客」字，收小一点正好一行 */
+        font-size: 1.75rem;
       }
       
       .hero-subtitle {
@@ -114,7 +151,7 @@
     }
     
     .post {
-      padding: 1.5rem;
+      padding: 1.25rem;
     }
     
     .post-header h1 {

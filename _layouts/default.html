@@ -43,7 +43,33 @@
         }
         navToggle.addEventListener("change", syncExpanded);
         syncExpanded();
+
+        // 菜单按钮用键盘也能操作（label 本身不可聚焦）
+        navToggleLabel.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            navToggle.checked = !navToggle.checked;
+            syncExpanded();
+          }
+        });
+
+        // 点导航链接后自动收起移动端菜单
+        document.querySelectorAll("#nav-links a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            navToggle.checked = false;
+            syncExpanded();
+          });
+        });
       }
+
+      // 视口回到桌面尺寸时，清掉可能残留的展开状态
+      window.addEventListener("resize", function () {
+        if (!navToggle) return;
+        if (window.innerWidth > 768 && navToggle.checked) {
+          navToggle.checked = false;
+          navToggleLabel.setAttribute("aria-expanded", "false");
+        }
+      });
     </script>
   </body>
 </html>
