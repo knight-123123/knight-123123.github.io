@@ -1,47 +1,68 @@
 # .github/workflows/jekyll.yml
+#
+# 部署方式：GitHub Actions（官方 Pages 部署流程）
+# 前置条件：仓库 Settings → Pages → Build and deployment → Source 选「GitHub Actions」
+#
+# 与旧版的区别：
+#   旧版用 peaceiris/actions-gh-pages 把产物推到 gh-pages 分支，再由内置构建服务；
+#   现在直接构建并发布 artifact，不再需要 gh-pages 分支，也不再触发 GitHub 自己的
+#   Jekyll 3.9 构建，因此可以自由使用新版 Jekyll 和任意插件。
 
-name: Build and Deploy Jekyll Site to GitHub Pages
+name: Deploy Jekyll site to Pages
 
 on:
   push:
-    branches:
-      - main  # 或者您的主分支名，例如 master
-  # 允许手动触发此 workflow
+    branches: [main]
+  # 允许在 Actions 页面手动触发
   workflow_dispatch:
 
+# GitHub Pages 部署所需的最小权限
 permissions:
-  contents: write  # 允许推送 gh-pages
+  contents: read   # 只读仓库，不再需要往分支推送
+  pages: write     # 发布到 Pages
+  id-token: write  # deploy-pages 需要 OIDC
 
+# 同一时间只跑一个部署；不取消进行中的部署，避免站点处于半成品状态
 concurrency:
-  group: jekyll-gh-pages-${{ github.ref }}
-  cancel-in-progress: true
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  build_and_deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout 🛎️
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Ruby, Bundler, and Jekyll 💎
+      # bundler-cache 会用 Gemfile.lock 复现依赖并缓存 gems；
+      # 改动 Gemfile 后请先在本地 bundle install 并提交锁文件。
+      - name: Setup Ruby and Bundler
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.2' # 升级到 Ruby 3.2 以兼容最新 gems
-          # bundler-cache 会使用 Gemfile.lock 进行可复现安装并启用缓存提速。
-          # 重要：当 Gemfile 变更（新增/升级 gem）时，请先在本地运行 bundle install 并提交 Gemfile.lock。
+          ruby-version: '3.3'
           bundler-cache: true
 
-      - name: Build Jekyll site 🔨
-        run: bundle exec jekyll build
-        # 如果您的 _config.yml 中的 baseurl 在生产环境和开发环境不同，
-        # 您可能需要在这里为生产环境覆盖它，例如：
-        # env:
-        #   JEKYLL_ENV: production
-        #   JEKYLL_BASEURL: "" # 确保与您的 knight-123123.github.io 设置匹配
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
 
-      - name: Deploy to GitHub Pages 🚀
-        uses: peaceiris/actions-gh-pages@v4
+      - name: Build with Jekyll
+        run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"
+        env:
+          JEKYLL_ENV: production
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./_site
-          publish_branch: gh-pages
+          path: ./_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
