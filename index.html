@@ -2,49 +2,219 @@
 layout: default
 ---
 
-<div class="hero-section">
-  <h1 class="hero-title">欢迎来到我的技术博客</h1>
-  <p class="hero-subtitle">解决问题，分享知识</p>
-</div>
+{% assign post_total = site.posts | size %}
 
-<div class="home-content">
-  <div class="featured-posts">
-    <h2>最新文章</h2>
-    <div class="featured-posts-grid">
-      {% for post in site.posts limit:3 %}
-        <div class="featured-post-card">
-          <div class="post-top">
-            <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
-            <div class="post-meta">
-              <span class="meta-item">
-                <i class="far fa-calendar-alt"></i>
-                {{ post.date | date: "%Y-%m-%d" }}
-              </span>
-              {% assign author = site.authors | where: 'short_name', post.author | first %}
-              {% if author %}
-                <span class="meta-item">
-                  <i class="far fa-user"></i>
-                  <a href="{{ author.url | relative_url }}">{{ author.name }}</a>
-                </span>
-              {% endif %}
-            </div>
-          </div>
-          <div class="post-excerpt">
-            {{ post.excerpt | strip_html | strip_newlines | truncatewords: 30 }}
-            <a href="{{ post.url | relative_url }}" class="read-more">阅读更多</a>
-          </div>
-        </div>
-      {% endfor %}
+<section class="hero">
+  <div class="container hero__inner">
+    <div class="hero__copy">
+      <p class="kicker rise">
+        <span class="kicker__rule" aria-hidden="true"></span>
+        算法 · 工程 · 笔记
+        <em>est. 2024</em>
+      </p>
+
+      <h1 class="hero__title rise">
+        <span class="hero__title-sm">欢迎来到</span>
+        <span class="hero__title-lg">我的<span class="accent">技术博客</span></span>
+      </h1>
+
+      <p class="hero__lede rise-2">
+        解决问题，分享知识。这里记下解题的过程、踩过的坑，<br class="hero__break">以及正在学的东西。
+      </p>
+
+      <div class="hero__actions rise-2">
+        <a class="btn btn--ember" href="{{ "/blog.html" | relative_url }}">开始阅读</a>
+        <a class="arrow-link" href="{{ "/about.html" | relative_url }}">关于我</a>
+      </div>
     </div>
-    <div class="view-all">
-      <a href="{{ "/blog.html" | relative_url }}" class="btn">查看所有文章</a>
+
+    <figure class="hero__plate plate plate--tall rise-3">
+      <div class="plate__art">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" role="img"
+             aria-label="原创插画：余烬之下的哥特拱门与剪影">
+          <defs>
+            <linearGradient id="hpb" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0a0506" />
+              <stop offset="0.5" stop-color="#140d0c" />
+              <stop offset="1" stop-color="#20120e" />
+            </linearGradient>
+            <radialGradient id="hpl">
+              <stop offset="0" stop-color="#ffd2a8" stop-opacity="0.9" />
+              <stop offset="0.3" stop-color="#f5a15c" stop-opacity="0.5" />
+              <stop offset="0.62" stop-color="#e4743f" stop-opacity="0.22" />
+              <stop offset="1" stop-color="#c9562b" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="hpr" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0a0506" stop-opacity="0" />
+              <stop offset="0.55" stop-color="#0a0506" stop-opacity="0.55" />
+              <stop offset="1" stop-color="#0a0506" stop-opacity="0.9" />
+            </linearGradient>
+          </defs>
+
+          <rect width="300" height="400" fill="url(#hpb)" />
+
+          <!-- 主光源 -->
+          <circle cx="150" cy="330" r="132" fill="url(#hpl)" />
+          <circle cx="150" cy="318" r="52" fill="#ffbe86" opacity="0.3" />
+
+          <!-- 拱门 -->
+          <g fill="none" stroke="#f4eae1">
+            <path d="M38 400V214a112 112 0 0 1 224 0v186" stroke-opacity="0.14" stroke-width="1.2" />
+            <path d="M58 400V220a92 92 0 0 1 184 0v180" stroke-opacity="0.09" />
+            <path d="M78 400V228a72 72 0 0 1 144 0v172" stroke="#e4743f" stroke-opacity="0.22" stroke-dasharray="1 7" />
+            <line x1="38" y1="256" x2="262" y2="256" stroke-opacity="0.1" />
+            <line x1="38" y1="274" x2="262" y2="274" stroke-opacity="0.06" />
+            <line x1="38" y1="292" x2="262" y2="292" stroke-opacity="0.04" />
+          </g>
+
+          <!-- 剪影柱列 -->
+          <g fill="#060304">
+            <rect x="0" y="330" width="26" height="70" />
+            <rect x="30" y="300" width="18" height="100" />
+            <rect x="52" y="348" width="22" height="52" />
+            <rect x="78" y="322" width="16" height="78" />
+            <rect x="98" y="342" width="24" height="58" />
+            <rect x="126" y="312" width="14" height="88" />
+            <rect x="144" y="336" width="20" height="64" />
+            <rect x="168" y="298" width="16" height="102" />
+            <rect x="188" y="344" width="24" height="56" />
+            <rect x="216" y="318" width="18" height="82" />
+            <rect x="238" y="302" width="22" height="98" />
+            <rect x="264" y="340" width="18" height="60" />
+            <rect x="286" y="326" width="14" height="74" />
+          </g>
+
+          <!-- 浮尘与光斑 -->
+          <g fill="#f5a15c">
+            <circle cx="86" cy="262" r="1.6" opacity="0.55" />
+            <circle cx="204" cy="236" r="1.2" opacity="0.45" />
+            <circle cx="132" cy="196" r="1" opacity="0.4" />
+            <circle cx="238" cy="286" r="2" opacity="0.3" />
+            <circle cx="64" cy="300" r="1.4" opacity="0.35" />
+            <circle cx="176" cy="150" r="1" opacity="0.3" />
+          </g>
+
+          <!-- 顶部与底部的收口 -->
+          <rect width="300" height="72" fill="url(#hpr)" transform="rotate(180 150 36)" />
+          <rect width="300" height="26" y="374" fill="#060304" opacity="0.85" />
+        </svg>
+      </div>
+      <figcaption class="plate__cap">
+        <span>余烬 · plate i</span>
+        <b>EMBER</b>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="container">
+    <div class="hero__rail">
+      <div class="hero__stat">
+        <b>{{ post_total | prepend: "0" | slice: -2, 2 }}</b>
+        <span>篇文章</span>
+      </div>
+      <div class="hero__stat">
+        <b>{{ site.categories.size | prepend: "0" | slice: -2, 2 }}</b>
+        <span>个分类</span>
+      </div>
+      <div class="hero__stat">
+        <b>{{ site.tags.size | prepend: "0" | slice: -2, 2 }}</b>
+        <span>个标签</span>
+      </div>
+      <a class="hero__scroll" href="#featured" aria-label="向下浏览">
+        <span>向下浏览</span>
+        <i aria-hidden="true"></i>
+      </a>
     </div>
   </div>
-  
-  <div class="about-section">
-    <h2>关于本站</h2>
-    <p>这是一个专注于编程问题、算法和Web开发的技术博客。在这里，我分享我对编程挑战的解决方案，并记录我的学习历程。</p>
-    <p>我希望通过这个博客，能帮助到其他正在学习编程的朋友，也为自己构建一个知识库。</p>
-    <a href="{{ "/about.html" | relative_url }}" class="btn">了解更多</a>
+</section>
+
+<div class="container">
+  {% assign featured = site.posts.first %}
+  {% if featured %}
+    {% assign featured_chars = featured.content | strip_html | strip_newlines | size %}
+    <section class="feature" id="featured">
+      <div class="feature__copy">
+        <p class="kicker kicker--ember">
+          <span class="kicker__dot" aria-hidden="true"></span>
+          本期封面 · featured
+        </p>
+        <h2 class="feature__title">
+          <a href="{{ featured.url | relative_url }}">{{ featured.title }}</a>
+        </h2>
+        <p class="feature__excerpt">{{ featured.excerpt | strip_html | strip_newlines | truncate: 170 }}</p>
+        <div class="feature__meta">
+          <time datetime="{{ featured.date | date_to_xmlschema }}">{{ featured.date | date: "%Y.%m.%d" }}</time>
+          <span class="dot" aria-hidden="true"></span>
+          {% if featured.categories.size > 0 %}
+            <span>{{ featured.categories | join: " · " }}</span>
+            <span class="dot" aria-hidden="true"></span>
+          {% endif %}
+          <span>{{ featured_chars | divided_by: 400 | plus: 1 }} 分钟阅读</span>
+        </div>
+        <a class="arrow-link feature__more" href="{{ featured.url | relative_url }}">阅读全文</a>
+      </div>
+
+      <div class="feature__art">
+        {% include plate.html seed=featured.title uid="f1" variant=2 label=featured.title %}
+      </div>
+    </section>
+  {% endif %}
+
+  <div class="home">
+    <div class="main-col">
+      <div class="section-head">
+        <span class="section-head__num">01</span>
+        <h2>最新文章</h2>
+        <span class="section-head__count">共 {{ post_total }} 篇</span>
+      </div>
+
+      <ol class="post-list">
+        {% for post in site.posts offset: 1 %}
+          <li class="post-row">
+            <a class="post-row__link" href="{{ post.url | relative_url }}">
+              <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
+              <div class="post-row__body">
+                <h3 class="post-row__title">{{ post.title }}</h3>
+                <p class="post-row__excerpt">{{ post.excerpt | strip_html | strip_newlines | truncate: 96 }}</p>
+                <div class="post-row__meta">
+                  {% for category in post.categories %}
+                    <span>{{ category }}</span>
+                  {% endfor %}
+                </div>
+              </div>
+              <span class="post-row__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ol>
+
+      <div class="list-foot">
+        <a class="btn btn--ghost" href="{{ "/blog.html" | relative_url }}">查看全部文章</a>
+      </div>
+    </div>
+
+    <aside class="side" aria-label="侧栏">
+      <div class="side__block">
+        <h2 class="side__title">关于本站</h2>
+        <p class="side__text">一个专注于算法、编程问题与 Web 开发的技术博客。这里既有解题的过程，也有学习路线的记录。</p>
+        <a class="arrow-link" href="{{ "/about.html" | relative_url }}">了解更多</a>
+      </div>
+
+      <div class="side__block">
+        <h2 class="side__title">常用标签</h2>
+        <ul class="chip-list">
+          {% assign sorted_tags = site.tags | sort %}
+          {% for tag in sorted_tags limit: 12 %}
+            <li><a class="tag" href="{{ "/tags.html" | relative_url }}#{{ tag[0] | slugify }}">{{ tag[0] }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="side__block">
+        <h2 class="side__title">订阅</h2>
+        <p class="side__text">不想隔三差五来刷？用 RSS 阅读器订阅，有新文章会自动送到。</p>
+        <a class="arrow-link" href="{{ "/feed.xml" | relative_url }}">RSS 订阅</a>
+      </div>
+    </aside>
   </div>
 </div>

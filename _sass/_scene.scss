@@ -1,0 +1,291 @@
+/* ==========================================================================
+   场景：余烬之光
+   美术逻辑 = 单一光源（底部余烬）+ 剪影（暗于光源之物）+ 空气（雾、尘、颗粒）
+   全部为原创绘制，不含任何游戏美术素材
+   ========================================================================== */
+
+.scene {
+  position: fixed;
+  inset: 0;
+  /* 放在所有内容之下：背景画在 html 上，这里是它之上、内容之下的那一层 */
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--void);
+}
+
+/* —— 第一层：底色与光源。三层径向渐变，构成暖—冷—玉的色温对位 —— */
+.scene__ground {
+  position: absolute;
+  inset: 0;
+  background-color: #0a0607;
+  background-image:
+    radial-gradient(
+      118% 74% at 50% 104%,
+      rgba(228, 116, 63, 0.34) 0%,
+      rgba(201, 86, 43, 0.17) 26%,
+      rgba(120, 45, 30, 0.07) 48%,
+      transparent 68%
+    ),
+    radial-gradient(
+      70% 52% at 18% 8%,
+      rgba(60, 78, 88, 0.16) 0%,
+      transparent 62%
+    ),
+    radial-gradient(
+      46% 40% at 86% 62%,
+      rgba(109, 156, 139, 0.09) 0%,
+      transparent 60%
+    ),
+    linear-gradient(178deg, #0c0708 0%, #120b0b 36%, #0d0808 62%, #070304 100%);
+}
+
+/* —— 第二层：余烬。缓慢呼吸的主光源 —— */
+.scene__ember {
+  position: absolute;
+  left: 50%;
+  bottom: -30vh;
+  width: min(1400px, 130vw);
+  height: 78vh;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(245, 161, 92, 0.26) 0%,
+    rgba(228, 116, 63, 0.14) 34%,
+    rgba(160, 60, 34, 0.05) 58%,
+    transparent 72%
+  );
+  filter: blur(18px);
+  animation: ember-breathe 13s ease-in-out infinite;
+}
+
+@keyframes ember-breathe {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.05);
+  }
+}
+
+/* —— 第三层：哥特拱。构图上的「画框」，只做提示不做主角 —— */
+.scene__arch {
+  position: absolute;
+  right: 4vw;
+  bottom: 0;
+  width: min(46vw, 620px);
+  height: 78vh;
+  opacity: 0.85;
+  background-repeat: no-repeat;
+  background-position: bottom center;
+  background-size: contain;
+  background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 620' preserveAspectRatio='xMidYMax meet'%3E%3Cg fill='none' stroke='%23f4eae1'%3E%3Cpath d='M62 618V268A138 138 0 0 1 338 268v350' stroke-opacity='.13' stroke-width='1.2'/%3E%3Cpath d='M98 618V280A102 102 0 0 1 302 280v338' stroke-opacity='.07'/%3E%3Cline x1='62' y1='312' x2='338' y2='312' stroke-opacity='.1'/%3E%3Cline x1='62' y1='330' x2='338' y2='330' stroke-opacity='.05'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* —— 第四层：丝线。水平方向的空气流动，避免画面只有竖向 —— */
+.scene__threads {
+  position: absolute;
+  inset: 0;
+  opacity: 0.9;
+  background-repeat: no-repeat;
+  background-size: 160% 100%;
+  background-position: 0% 40%;
+  background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-width='1'%3E%3Cpath d='M-60 430C240 350 470 520 780 452S1220 330 1500 400' stroke='%23f4eae1' stroke-opacity='.085'/%3E%3Cpath d='M-60 520C300 610 520 430 860 500S1260 610 1500 540' stroke='%23f4eae1' stroke-opacity='.06'/%3E%3Cpath d='M-60 700C280 640 560 760 900 700S1300 620 1500 668' stroke='%23e4743f' stroke-opacity='.13'/%3E%3Cpath d='M-60 236C320 300 620 170 960 240S1320 300 1500 258' stroke='%23f4eae1' stroke-opacity='.05'/%3E%3C/g%3E%3C/svg%3E");
+  animation: thread-drift 46s ease-in-out infinite alternate;
+}
+
+@keyframes thread-drift {
+  from {
+    background-position: 0% 40%;
+  }
+  to {
+    background-position: 12% 46%;
+  }
+}
+
+/* —— 第五层：浮尘。暖色粒子，向上缓慢升腾 —— */
+.scene__motes {
+  position: absolute;
+  inset: 0;
+}
+
+.scene__motes i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: var(--r-pill);
+  background: radial-gradient(
+    circle,
+    rgba(255, 226, 189, 0.95) 0%,
+    rgba(245, 161, 92, 0.55) 42%,
+    rgba(228, 116, 63, 0) 72%
+  );
+  opacity: 0;
+  animation: mote-rise var(--dur) linear var(--delay) infinite;
+}
+
+@keyframes mote-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.85);
+  }
+  14% {
+    opacity: var(--o);
+  }
+  72% {
+    opacity: var(--o);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx), -46vh, 0) scale(1.1);
+  }
+}
+
+/* —— 第六层：潮湿的地气。贴地的雾，让竖向空间有「接地」感 —— */
+.scene__mist {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: 34vh;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(228, 116, 63, 0.05) 46%,
+    rgba(180, 80, 44, 0.1) 72%,
+    rgba(10, 5, 6, 0.5) 100%
+  );
+  filter: blur(6px);
+}
+
+/* —— 第七层：岩。剪影必须在光源之前、且比光源暗，才成立 —— */
+.scene__ridge {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: 0;
+  background: #050203;
+  filter: blur(1.5px);
+}
+
+.scene__ridge--back {
+  height: 20vh;
+  opacity: 0.62;
+  filter: blur(3px);
+  clip-path: polygon(
+    0% 58%,
+    4% 61%,
+    9% 52%,
+    13% 56%,
+    15% 64%,
+    21% 57%,
+    26% 45%,
+    29% 49%,
+    33% 61%,
+    38% 55%,
+    43% 65%,
+    47% 58%,
+    51% 66%,
+    56% 52%,
+    60% 56%,
+    63% 62%,
+    68% 44%,
+    71% 50%,
+    75% 60%,
+    80% 54%,
+    84% 63%,
+    89% 56%,
+    93% 60%,
+    97% 51%,
+    100% 55%,
+    100% 100%,
+    0% 100%
+  );
+}
+
+.scene__ridge--front {
+  height: 12vh;
+  opacity: 0.9;
+  filter: blur(1.5px);
+  clip-path: polygon(
+    0% 72%,
+    5% 68%,
+    8% 75%,
+    14% 66%,
+    19% 71%,
+    24% 64%,
+    28% 70%,
+    33% 77%,
+    37% 69%,
+    42% 73%,
+    47% 65%,
+    52% 71%,
+    57% 76%,
+    61% 68%,
+    66% 73%,
+    71% 63%,
+    75% 70%,
+    80% 76%,
+    85% 69%,
+    89% 74%,
+    94% 66%,
+    100% 71%,
+    100% 100%,
+    0% 100%
+  );
+}
+
+/* —— 第八层：胶片颗粒。统一所有渐变的「数码感」 —— */
+.scene__grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* —— 第九层：暗角。把视线收回版面中央 —— */
+.scene__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(6, 3, 4, 0.86) 0%, transparent 18%),
+    radial-gradient(
+      128% 96% at 50% 46%,
+      transparent 34%,
+      rgba(5, 2, 3, 0.42) 74%,
+      rgba(4, 2, 3, 0.82) 100%
+    );
+}
+
+/* —— 生成粒子：位置/尺寸/相位分散，避免规则感 —— */
+@for $i from 1 through 16 {
+  .scene__motes i:nth-child(#{$i}) {
+    --x: #{($i * 61) % 97}%;
+    --y: #{62 + (($i * 37) % 34)}%;
+
+    @if $i % 3 == 0 {
+      --s: 3.5px;
+    } @else if $i % 3 == 1 {
+      --s: 2px;
+    } @else {
+      --s: 2.75px;
+    }
+
+    --dur: #{14 + ($i * 3) % 12}s;
+    --delay: #{($i * 1.7) % 11}s;
+
+    @if $i % 2 == 0 {
+      --dx: #{18px + ($i % 5) * 4px};
+    } @else {
+      --dx: #{-18px - ($i % 5) * 4px};
+    }
+
+    --o: #{0.32 + (($i * 13) % 34) / 100};
+  }
+}

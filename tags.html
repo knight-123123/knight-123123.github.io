@@ -1,104 +1,62 @@
 ---
 layout: default
-title: 标签
+title: 文章标签
 ---
-<div class="page-header">
-  <h1>文章标签</h1>
-  <p>按标签浏览文章</p>
-</div>
 
-<div class="categories-container">
-  {% assign tags = site.tags | sort %}
+{% assign tags = site.tags | sort %}
 
-  <div class="category-list">
-    <ul class="category-tabs">
-      {% for tag in tags %}
-        {% assign tag_name = tag | first %}
-        <li>
-          <a href="#{{ tag_name | slugify }}" class="category-link" id="category-link-{{ tag_name | slugify }}">
-            {{ tag_name }}
-            <span class="category-count">{{ site.tags[tag_name].size }}</span>
-          </a>
-        </li>
-      {% endfor %}
-    </ul>
-  </div>
+<div class="container">
+  <header class="page-head">
+    <p class="kicker">
+      <span class="kicker__rule" aria-hidden="true"></span>
+      Tags
+    </p>
+    <div class="page-head__row">
+      <h1>文章标签</h1>
+      <span class="ghost-num" aria-hidden="true">{{ tags.size | prepend: "0" | slice: -2, 2 }}</span>
+    </div>
+    <p class="page-head__lede">共 {{ site.tags.size }} 个标签，点开可跳到对应文章。</p>
+  </header>
 
-  <div class="category-content">
+  <ul class="tag-cloud" aria-label="标签索引">
     {% for tag in tags %}
-      {% assign tag_name = tag | first %}
-      <div id="{{ tag_name | slugify }}" class="category-section" data-category="{{ tag_name | slugify }}">
-        <h2 class="category-title">{{ tag_name }}</h2>
-        <ul class="post-list">
-          {% for post in site.tags[tag_name] %}
-            <li class="post-item">
-              <div class="post-card">
-                <h3 class="post-title">
-                  <a class="post-title-link" href="{{ post.url | relative_url }}">{{ post.title }}</a>
-                </h3>
-                <div class="post-meta">
-                  <span class="meta-item">
-                    <i class="far fa-calendar-alt"></i>
-                    {{ post.date | date: "%Y-%m-%d" }}
-                  </span>
-                  {% assign author = site.authors | where: 'short_name', post.author | first %}
-                  {% if author %}
-                    <span class="meta-item">
-                      <i class="far fa-user"></i>
-                      <a href="{{ author.url | relative_url }}">{{ author.name }}</a>
-                    </span>
-                  {% endif %}
+      <li>
+        <a href="#{{ tag[0] | slugify }}">
+          {{ tag[0] }}<b>{{ tag[1].size }}</b>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <div class="cat-sections">
+    {% for tag in tags %}
+      <section class="cat-section" id="{{ tag[0] | slugify }}">
+        <div class="cat-section__head">
+          <span class="cat-section__num">{{ forloop.index | prepend: "0" | slice: -2, 2 }}</span>
+          <h2>{{ tag[0] }}</h2>
+          <em>{{ tag[1].size }} 篇</em>
+        </div>
+
+        <ol class="post-list">
+          {% for post in tag[1] %}
+            <li class="post-row">
+              <a class="post-row__link" href="{{ post.url | relative_url }}">
+                <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
+                <div class="post-row__body">
+                  <h3 class="post-row__title">{{ post.title }}</h3>
+                  <p class="post-row__excerpt">{{ post.excerpt | strip_html | strip_newlines | truncate: 96 }}</p>
+                  <div class="post-row__meta">
+                    {% for category in post.categories %}
+                      <span>{{ category }}</span>
+                    {% endfor %}
+                  </div>
                 </div>
-                <div class="post-excerpt">
-                  {{ post.excerpt | strip_html | strip_newlines | truncatewords: 20 }}
-                </div>
-                <a class="read-more" href="{{ post.url | relative_url }}">阅读更多</a>
-              </div>
+                <span class="post-row__arrow" aria-hidden="true">→</span>
+              </a>
             </li>
           {% endfor %}
-        </ul>
-      </div>
+        </ol>
+      </section>
     {% endfor %}
   </div>
 </div>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const firstSection = document.querySelector('.category-section');
-    const firstLink = document.querySelector('.category-link');
-
-    if (firstSection && firstLink) {
-      firstSection.classList.add('active');
-      firstLink.classList.add('active');
-    }
-
-    const links = document.querySelectorAll('.category-link');
-    links.forEach(link => {
-      link.addEventListener('click', function(e) {
-        e.preventDefault();
-        const targetId = this.getAttribute('href').substring(1);
-
-        const sections = document.querySelectorAll('.category-section');
-        sections.forEach(section => section.classList.remove('active'));
-        links.forEach(link => link.classList.remove('active'));
-
-        const targetSection = document.getElementById(targetId);
-        if (targetSection) {
-          targetSection.classList.add('active');
-          this.classList.add('active');
-          if (window.innerWidth <= 768) {
-            targetSection.scrollIntoView({ behavior: 'smooth' });
-          }
-        }
-      });
-    });
-
-    if (window.location.hash) {
-      const hash = window.location.hash.substring(1);
-      const targetLink = document.getElementById(`category-link-${hash}`);
-      if (targetLink) {
-        targetLink.click();
-      }
-    }
-  });
-</script>

@@ -2,74 +2,133 @@
 <html lang="zh-CN">
   {% include head.html %}
   <body>
+    <div class="scene" aria-hidden="true">
+      <div class="scene__ground"></div>
+      <div class="scene__ember"></div>
+      <div class="scene__arch"></div>
+      <div class="scene__threads"></div>
+      <div class="scene__motes">{% for i in (1..16) %}<i></i>{% endfor %}</div>
+      <div class="scene__mist"></div>
+      <div class="scene__ridge scene__ridge--back"></div>
+      <div class="scene__ridge scene__ridge--front"></div>
+      <div class="scene__grain"></div>
+      <div class="scene__vignette"></div>
+    </div>
+
     <a class="skip-link" href="#main-content">跳到正文</a>
     {% include navigation.html %}
 
-    <main id="main-content" class="page-content">
-      <div class="container {% if page.url == '/' %}home-container{% endif %}">
-        {{ content }}
-      </div>
+    <main id="main-content">
+      {{ content }}
     </main>
 
     {% include footer.html %}
 
     <script>
-      // 滚动效果
-      const header = document.getElementById("site-header");
-      const backToTopButton = document.getElementById("back-to-top");
-      const navToggle = document.getElementById("nav-toggle");
-      const navToggleLabel = document.querySelector(".nav-toggle-label");
-      
-      window.onscroll = function() {
-        // 头部滚动阴影效果
-        if (document.body.scrollTop > 50 || document.documentElement.scrollTop > 50) {
-          header.classList.add("scrolled");
-          backToTopButton.style.display = "block";
-        } else {
-          header.classList.remove("scrolled");
-          backToTopButton.style.display = "none";
-        }
-      };
-      
-      // 回到顶部按钮
-      backToTopButton.addEventListener("click", function() {
-        document.body.scrollTop = 0; // For Safari
-        document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
-      });
+      (function () {
+        var header = document.getElementById("site-header");
+        var progress = document.getElementById("scroll-progress");
+        var toTop = document.getElementById("back-to-top");
+        var navToggle = document.getElementById("nav-toggle");
+        var burger = document.querySelector(".nav-burger");
 
-      if (navToggle && navToggleLabel) {
-        function syncExpanded() {
-          navToggleLabel.setAttribute("aria-expanded", navToggle.checked ? "true" : "false");
-        }
-        navToggle.addEventListener("change", syncExpanded);
-        syncExpanded();
-
-        // 菜单按钮用键盘也能操作（label 本身不可聚焦）
-        navToggleLabel.addEventListener("keydown", function (event) {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            navToggle.checked = !navToggle.checked;
-            syncExpanded();
+        function onScroll() {
+          var y = window.scrollY || document.documentElement.scrollTop;
+          if (header) header.classList.toggle("scrolled", y > 20);
+          if (toTop) toTop.classList.toggle("is-visible", y > 640);
+          if (progress) {
+            var max = document.documentElement.scrollHeight - window.innerHeight;
+            progress.style.width = max > 0 ? (y / max) * 100 + "%" : "0%";
           }
-        });
-
-        // 点导航链接后自动收起移动端菜单
-        document.querySelectorAll("#nav-links a").forEach(function (link) {
-          link.addEventListener("click", function () {
-            navToggle.checked = false;
-            syncExpanded();
-          });
-        });
-      }
-
-      // 视口回到桌面尺寸时，清掉可能残留的展开状态
-      window.addEventListener("resize", function () {
-        if (!navToggle) return;
-        if (window.innerWidth > 768 && navToggle.checked) {
-          navToggle.checked = false;
-          navToggleLabel.setAttribute("aria-expanded", "false");
         }
-      });
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        if (toTop) {
+          toTop.addEventListener("click", function () {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        }
+
+        if (navToggle && burger) {
+          var sync = function () {
+            burger.setAttribute("aria-expanded", navToggle.checked ? "true" : "false");
+          };
+          navToggle.addEventListener("change", sync);
+          sync();
+
+          burger.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              navToggle.checked = !navToggle.checked;
+              sync();
+            }
+          });
+
+          document.querySelectorAll(".nav__link").forEach(function (link) {
+            link.addEventListener("click", function () {
+              navToggle.checked = false;
+              sync();
+            });
+          });
+
+          window.addEventListener("resize", function () {
+            if (window.innerWidth > 860 && navToggle.checked) {
+              navToggle.checked = false;
+              sync();
+            }
+          });
+        }
+
+        /* 文章目录：有 #toc 才生成，并从 h2 / h3 自动建条目 */
+        var toc = document.getElementById("toc");
+        if (toc) {
+          var headings = Array.prototype.slice.call(
+            document.querySelectorAll(".prose h2, .prose h3")
+          );
+          if (headings.length >= 2) {
+            var list = document.createElement("ol");
+            list.className = "toc__list";
+            var links = [];
+
+            headings.forEach(function (h, i) {
+              if (!h.id) h.id = "section-" + (i + 1);
+              var li = document.createElement("li");
+              if (h.tagName === "H3") li.className = "toc__sub";
+              var a = document.createElement("a");
+              a.href = "#" + h.id;
+              a.textContent = h.textContent.trim();
+              li.appendChild(a);
+              list.appendChild(li);
+              links.push({ id: h.id, a: a });
+            });
+
+            toc.appendChild(list);
+            toc.hidden = false;
+            if (toc.parentElement) toc.parentElement.classList.add("has-toc");
+
+            if ("IntersectionObserver" in window) {
+              var visible = new Map();
+              var observer = new IntersectionObserver(
+                function (entries) {
+                  entries.forEach(function (e) {
+                    visible.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0);
+                  });
+                  var best = null;
+                  visible.forEach(function (ratio, id) {
+                    if (ratio > 0 && (!best || ratio > best.ratio)) best = { id: id, ratio: ratio };
+                  });
+                  links.forEach(function (l) {
+                    l.a.classList.toggle("is-active", !!best && best.id === l.id);
+                  });
+                },
+                { rootMargin: "-96px 0px -60% 0px", threshold: [0, 0.4, 1] }
+              );
+              headings.forEach(function (h) { observer.observe(h); });
+            }
+          }
+        }
+      })();
     </script>
   </body>
 </html>

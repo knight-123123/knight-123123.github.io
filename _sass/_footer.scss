@@ -1,0 +1,129 @@
+/* ==========================================================================
+   页脚：书的版权页（colophon）
+   ========================================================================== */
+
+.site-footer {
+  position: relative;
+  z-index: var(--z-page);
+  margin-top: var(--s8);
+  padding: clamp(2.5rem, 6vh, 3.8rem) 0 1.6rem;
+  background: linear-gradient(180deg, rgba(8, 4, 5, 0.35), rgba(6, 3, 4, 0.82));
+  border-top: 1px solid var(--line-2);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 0.8fr 1fr;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  padding-bottom: clamp(1.8rem, 4vh, 2.6rem);
+}
+
+.footer-mark {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  letter-spacing: 0.32em;
+  color: var(--paper);
+}
+
+.footer-mark span {
+  width: 6px;
+  height: 6px;
+  background: var(--ember);
+  transform: rotate(45deg);
+  box-shadow: 0 0 12px 1px rgba(228, 116, 63, 0.6);
+}
+
+.footer-note {
+  margin: 0;
+  max-width: 24rem;
+  font-size: 0.88rem;
+  line-height: 1.9;
+  color: var(--paper-3);
+}
+
+.footer-title {
+  margin: 0 0 1.1rem;
+  font-family: var(--mono);
+  font-size: var(--t-mono);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--paper-4);
+}
+
+.footer-links {
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.footer-contact {
+  display: grid;
+  gap: 0.55rem;
+  justify-items: start;
+}
+
+.footer-links a,
+.footer-contact a {
+  font-size: 0.88rem;
+  color: var(--paper-3);
+}
+
+.footer-links a:hover,
+.footer-contact a:hover {
+  color: var(--ember-hot);
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-5);
+}
+
+/* —— 回到顶部 —— */
+#back-to-top {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  z-index: var(--z-top);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 0.95rem;
+  color: var(--paper-2);
+  background: rgba(20, 13, 13, 0.82);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-1);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease),
+    border-color var(--dur) var(--ease), color var(--dur) var(--ease),
+    visibility var(--dur) var(--ease);
+}
+
+#back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+#back-to-top:hover {
+  color: var(--ember-hot);
+  border-color: var(--ember-line);
+}

@@ -1,0 +1,254 @@
+/* ==========================================================================
+   版画（plate）与版面装饰件
+   美术原则：装帧留白（matte）、印刷边框、单一光源、装饰不作为主体
+   ========================================================================== */
+
+/* —— 版画：所有封面图的统一装帧 —— */
+.plate {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.plate__art {
+  position: relative;
+  padding: clamp(5px, 0.7vw, 9px);
+  background: #080405;
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-1);
+}
+
+.plate__art > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
+
+.plate__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03),
+    inset 0 -60px 70px -60px rgba(0, 0, 0, 0.9);
+}
+
+.plate__cap {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--paper-4);
+}
+
+.plate__cap b {
+  font-weight: 400;
+  color: var(--ember);
+}
+
+/* 高度受限的整版插图 */
+.plate--tall .plate__art {
+  flex: 1;
+  min-height: 0;
+}
+.plate--tall .plate__art > svg {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+/* 列表里的小缩略版画 */
+.plate--mini {
+  gap: 0;
+}
+.plate--mini .plate__art {
+  padding: 3px;
+  box-shadow: none;
+}
+.plate--mini .plate__cap {
+  display: none;
+}
+
+/* —— 取景框：正文里的图，别让白色截图把整页炸掉 —— */
+.frame {
+  margin: var(--s6) 0;
+  padding: clamp(6px, 0.9vw, 10px);
+  background: #0a0606;
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-1);
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  filter: brightness(0.9) contrast(1.03) saturate(0.92) sepia(0.1);
+}
+
+/* —— 线：版面结构的主要手段 —— */
+.rule {
+  height: 1px;
+  border: 0;
+  margin: 0;
+  background: var(--line);
+}
+.rule--2 {
+  background: var(--line-2);
+}
+
+/* —— 小标签（kicker）：中英混排的引子 —— */
+.kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  row-gap: 0.4rem;
+  font-family: var(--mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--paper-3);
+  line-height: 1.4;
+}
+
+.kicker__dot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  background: var(--ember);
+  box-shadow: 0 0 12px 1px rgba(228, 116, 63, 0.7);
+}
+
+.kicker__rule {
+  flex: none;
+  width: 2.25rem;
+  height: 1px;
+  background: var(--line-3);
+}
+
+.kicker em {
+  font-style: normal;
+  color: var(--paper-4);
+  letter-spacing: 0.2em;
+}
+
+.kicker--ember {
+  color: var(--ember);
+}
+.kicker--ember em {
+  color: var(--ember-deep);
+}
+
+/* —— 章节头：序号 + 标题 + 计数 —— */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding-top: var(--s5);
+  margin-bottom: var(--s5);
+  border-top: 1px solid var(--line-2);
+}
+
+.section-head h2 {
+  font-family: var(--serif);
+  font-size: var(--t-h2);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin: 0;
+  color: var(--paper);
+}
+
+.section-head__num {
+  font-family: var(--mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.18em;
+  color: var(--ember);
+  padding-top: 0.35rem;
+}
+
+.section-head__count {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.16em;
+  color: var(--paper-4);
+  white-space: nowrap;
+}
+
+/* —— 巨大幽灵数字：作为版面呼吸的背景元素 —— */
+.ghost-num {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(5rem, 11vw, 9rem);
+  line-height: 0.72;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(228, 116, 63, 0.2);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* —— 可读性更强的箭头链接 —— */
+.arrow-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--t-sm);
+  color: var(--paper);
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--line-3);
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.arrow-link::after {
+  content: "→";
+  transition: transform var(--dur) var(--ease);
+}
+
+.arrow-link:hover {
+  color: var(--ember-hot);
+  border-color: var(--ember-line);
+}
+
+.arrow-link:hover::after {
+  transform: translateX(4px);
+}
+
+/* —— 抬升的纸面带：把页面分成三层明暗 —— */
+.band {
+  position: relative;
+  background: linear-gradient(180deg, rgba(23, 16, 15, 0.92), rgba(11, 7, 8, 0.6));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+/* —— 页面入场：只在有动效偏好时启用 —— */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.7s var(--ease) both;
+  }
+  .rise-2 {
+    animation: rise 0.7s var(--ease) 0.09s both;
+  }
+  .rise-3 {
+    animation: rise 0.7s var(--ease) 0.18s both;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

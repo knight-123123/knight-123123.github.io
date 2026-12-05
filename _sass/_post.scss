@@ -1,0 +1,224 @@
+/* ==========================================================================
+   文章页：标题区（正文 + 小版画）+ 可读行长 + 页边目录
+   ========================================================================== */
+
+.post {
+  padding-top: clamp(2rem, 6vh, 4rem);
+}
+
+.post__hero {
+  padding-bottom: clamp(1.6rem, 4vh, 2.4rem);
+  border-bottom: 1px solid var(--line-2);
+}
+
+.post__hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  align-items: stretch;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  min-height: 14rem;
+}
+
+.post__hero-copy {
+  min-width: 0;
+  max-width: 46rem;
+}
+
+.post__title {
+  margin: 1.2rem 0 0;
+  font-size: clamp(2.1rem, 4vw, 3.15rem);
+  line-height: 1.24;
+  letter-spacing: 0.015em;
+  text-wrap: balance;
+}
+
+.post__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 1.35rem;
+  font-family: var(--mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-4);
+}
+
+.post__meta a {
+  color: var(--paper-3);
+}
+
+.post__meta a:hover {
+  color: var(--ember-hot);
+}
+
+.post__meta .dot {
+  width: 3px;
+  height: 3px;
+  background: var(--paper-5);
+}
+
+.post__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 1.5rem;
+}
+
+.post__hero-art {
+  min-width: 0;
+  display: flex;
+}
+
+.post__hero-art .plate {
+  width: 100%;
+}
+
+/* —— 正文：限定行长，右侧留出页边目录 —— */
+.post__body {
+  display: grid;
+  grid-template-columns: minmax(0, 44rem);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  justify-content: center;
+  padding: clamp(2.5rem, 6vh, 4rem) 0;
+}
+
+/* 只有真的生成了目录，才让出右侧的页边 */
+.post__body.has-toc {
+  grid-template-columns: minmax(0, 44rem) 14rem;
+}
+
+.prose-wrap {
+  min-width: 0;
+  padding: clamp(1.6rem, 3.6vw, 3.2rem);
+  background: linear-gradient(
+    180deg,
+    rgba(26, 18, 17, 0.78) 0%,
+    rgba(19, 12, 13, 0.62) 100%
+  );
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-1);
+}
+
+/* —— 页边目录 —— */
+.toc {
+  position: sticky;
+  top: calc(var(--header-h) + 1.8rem);
+  align-self: start;
+  padding-left: 1.1rem;
+  border-left: 1px solid var(--line);
+  max-height: calc(100vh - var(--header-h) - 4rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.toc__title {
+  display: block;
+  margin-bottom: 0.9rem;
+  font-family: var(--mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--paper-4);
+}
+
+.toc__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.toc__list a {
+  display: block;
+  padding: 0.3rem 0;
+  font-size: 0.8rem;
+  line-height: 1.65;
+  color: var(--paper-4);
+  text-wrap: pretty;
+  transition: color var(--dur) var(--ease), padding var(--dur) var(--ease);
+}
+
+.toc__list a:hover {
+  color: var(--paper-2);
+}
+
+.toc__sub a {
+  padding-left: 0.85rem;
+  font-size: 0.78rem;
+  color: var(--paper-5);
+}
+
+.toc__list a.is-active {
+  color: var(--ember-hot);
+}
+
+.toc__list a.is-active::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.1rem - 1px);
+  width: 2px;
+  height: 1.15rem;
+  margin-top: 0.1rem;
+  background: var(--ember);
+  box-shadow: 0 0 10px rgba(228, 116, 63, 0.7);
+}
+
+.toc__list a {
+  position: relative;
+}
+
+/* —— 上一篇 / 下一篇 —— */
+.post__nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0 0 var(--s9);
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+.post__nav-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem 1.6rem;
+  background: rgba(13, 8, 9, 0.72);
+  transition: background var(--dur) var(--ease);
+}
+
+.post__nav-item:hover {
+  background: rgba(35, 22, 20, 0.8);
+}
+
+.post__nav-item--next {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.post__nav-dir {
+  font-family: var(--mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--paper-4);
+}
+
+.post__nav-item strong {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--paper-2);
+  transition: color var(--dur) var(--ease);
+}
+
+.post__nav-item:hover strong {
+  color: var(--ember-hot);
+}
+
+.post__nav-item:only-child {
+  grid-column: 1 / -1;
+}

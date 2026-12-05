@@ -1,119 +1,63 @@
 ---
 layout: default
-title: 分类
+title: 文章分类
 ---
-<div class="page-header">
-  <h1>文章分类</h1>
-  <p>按主题浏览文章</p>
-</div>
 
-<div class="categories-container">
-  {% assign categories = site.categories | sort %}
-  
-  <div class="category-list">
-    <ul class="category-tabs">
-      {% for category in categories %}
-        {% assign category_name = category | first %}
-        <li>
-          <a href="#{{ category_name | slugify }}" class="category-link" id="category-link-{{ category_name | slugify }}">
-            {{ category_name }}
-            <span class="category-count">{{ site.categories[category_name].size }}</span>
-          </a>
-        </li>
-      {% endfor %}
-    </ul>
-  </div>
-  
-  <div class="category-content">
+{% assign categories = site.categories | sort %}
+
+<div class="container">
+  <header class="page-head">
+    <p class="kicker">
+      <span class="kicker__rule" aria-hidden="true"></span>
+      Categories
+    </p>
+    <div class="page-head__row">
+      <h1>文章分类</h1>
+      <span class="ghost-num" aria-hidden="true">{{ categories.size | prepend: "0" | slice: -2, 2 }}</span>
+    </div>
+    <p class="page-head__lede">共 {{ site.categories.size }} 个分类，按主题归档。</p>
+  </header>
+
+  <nav class="cat-index" aria-label="分类索引">
     {% for category in categories %}
-      {% assign category_name = category | first %}
-      <div id="{{ category_name | slugify }}" class="category-section" data-category="{{ category_name | slugify }}">
-        <h2 class="category-title">{{ category_name }}</h2>
-        
-        <ul class="post-list">
-          {% for post in site.categories[category_name] %}
-            <li class="post-item">
-              <div class="post-card">
-                <h3 class="post-title">
-                  <a class="post-title-link" href="{{ post.url | relative_url }}">{{ post.title }}</a>
-                </h3>
-                <div class="post-meta">
-                  <span class="meta-item">
-                    <i class="far fa-calendar-alt"></i>
-                    {{ post.date | date: "%Y-%m-%d" }}
-                  </span>
-                  {% assign author = site.authors | where: 'short_name', post.author | first %}
-                  {% if author %}
-                    <span class="meta-item">
-                      <i class="far fa-user"></i>
-                      <a href="{{ author.url | relative_url }}">{{ author.name }}</a>
-                    </span>
-                  {% endif %}
+      <a href="#{{ category[0] | slugify }}">
+        <span>{{ forloop.index | prepend: "0" | slice: -2, 2 }}</span>
+        {{ category[0] }}
+        <b>{{ category[1].size }}</b>
+      </a>
+    {% endfor %}
+  </nav>
+
+  <div class="cat-sections">
+    {% for category in categories %}
+      <section class="cat-section" id="{{ category[0] | slugify }}">
+        <div class="cat-section__head">
+          <span class="cat-section__num">{{ forloop.index | prepend: "0" | slice: -2, 2 }}</span>
+          <h2>{{ category[0] }}</h2>
+          <em>{{ category[1].size }} 篇</em>
+        </div>
+
+        <ol class="post-list">
+          {% for post in category[1] %}
+            <li class="post-row">
+              <a class="post-row__link" href="{{ post.url | relative_url }}">
+                <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
+                <div class="post-row__body">
+                  <h3 class="post-row__title">{{ post.title }}</h3>
+                  <p class="post-row__excerpt">{{ post.excerpt | strip_html | strip_newlines | truncate: 96 }}</p>
+                  <div class="post-row__meta">
+                    {% assign author = site.authors | where: 'short_name', post.author | first %}
+                    {% if author %}<span>{{ author.name }}</span>{% endif %}
+                    {% assign chars = post.content | strip_html | strip_newlines | size %}
+                    <span>{{ chars | divided_by: 400 | plus: 1 }} 分钟阅读</span>
+                  </div>
                 </div>
-                <div class="post-excerpt">
-                  {{ post.excerpt | strip_html | strip_newlines | truncatewords: 20 }}
-                </div>
-                <a class="read-more" href="{{ post.url | relative_url }}">阅读更多</a>
-              </div>
+                <span class="post-row__arrow" aria-hidden="true">→</span>
+              </a>
             </li>
           {% endfor %}
-        </ul>
-      </div>
+        </ol>
+      </section>
     {% endfor %}
   </div>
 </div>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    // 默认显示第一个分类
-    const firstCategory = document.querySelector('.category-section');
-    const firstCategoryLink = document.querySelector('.category-link');
-    
-    if (firstCategory && firstCategoryLink) {
-      firstCategory.classList.add('active');
-      firstCategoryLink.classList.add('active');
-    }
-    
-    // 为分类链接添加点击事件
-    const categoryLinks = document.querySelectorAll('.category-link');
-    categoryLinks.forEach(link => {
-      link.addEventListener('click', function(e) {
-        e.preventDefault();
-        
-        // 获取目标分类ID
-        const targetId = this.getAttribute('href').substring(1);
-        
-        // 移除所有分类区域的活动状态
-        const categorySections = document.querySelectorAll('.category-section');
-        categorySections.forEach(section => {
-          section.classList.remove('active');
-        });
-        
-        // 移除所有分类链接的活动状态
-        categoryLinks.forEach(link => {
-          link.classList.remove('active');
-        });
-        
-        // 添加目标分类和链接的活动状态
-        document.getElementById(targetId).classList.add('active');
-        this.classList.add('active');
-        
-        // 如果是移动设备，滚动到分类内容
-        if (window.innerWidth <= 768) {
-          const categoryContent = document.querySelector('.category-content');
-          categoryContent.scrollIntoView({ behavior: 'smooth' });
-        }
-      });
-    });
-    
-    // 检查URL哈希值，如果存在，激活相应分类
-    if (window.location.hash) {
-      const hash = window.location.hash.substring(1);
-      const targetLink = document.getElementById(`category-link-${hash}`);
-      
-      if (targetLink) {
-        targetLink.click();
-      }
-    }
-  });
-</script>

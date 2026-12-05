@@ -1,0 +1,172 @@
+/* ==========================================================================
+   页眉：像书的「书眉」，一条线、两端对齐、不加底色
+   ========================================================================== */
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-header);
+  height: var(--header-h);
+  border-bottom: 1px solid transparent;
+  transition: background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease), backdrop-filter var(--dur) var(--ease);
+}
+
+.site-header.scrolled {
+  background: rgba(8, 4, 5, 0.9);
+  border-bottom-color: var(--line);
+  -webkit-backdrop-filter: blur(16px) saturate(118%);
+  backdrop-filter: blur(16px) saturate(118%);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: 100%;
+}
+
+/* —— 品牌：等宽字母 + 余烬方块，像藏书印 —— */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.brand__mark {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  color: var(--paper);
+  padding-left: 0.34em;
+  line-height: 1;
+}
+
+.brand::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--ember);
+  transform: rotate(45deg);
+  box-shadow: 0 0 14px 1px rgba(228, 116, 63, 0.6);
+}
+
+.brand__divider {
+  flex: none;
+  width: 1px;
+  height: 0.85rem;
+  background: var(--line-3);
+}
+
+.brand__sub {
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  color: var(--paper-4);
+  white-space: nowrap;
+}
+
+.brand:hover .brand__sub {
+  color: var(--paper-2);
+}
+
+/* —— 导航 —— */
+.nav__list {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.1rem, 2.4vw, 2.1rem);
+  list-style: none;
+}
+
+.nav__link {
+  position: relative;
+  display: inline-block;
+  padding: 0.35rem 0;
+  font-size: 0.88rem;
+  letter-spacing: 0.1em;
+  color: var(--paper-3);
+}
+
+.nav__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 1px;
+  background: var(--ember);
+  box-shadow: 0 0 8px rgba(228, 116, 63, 0.6);
+  transition: width var(--dur) var(--ease);
+}
+
+.nav__link:hover {
+  color: var(--paper);
+}
+
+.nav__link:hover::after {
+  width: 100%;
+}
+
+.nav__link.is-current {
+  color: var(--paper);
+}
+
+.nav__link.is-current::after {
+  width: 100%;
+}
+
+/* —— 阅读进度：只在滚动时可见的一条余烬线 —— */
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 1px;
+  width: 0;
+  background: linear-gradient(90deg, var(--ember-deep), var(--ember-hot));
+  box-shadow: 0 0 10px rgba(228, 116, 63, 0.75);
+  transition: width 0.1s linear;
+}
+
+/* —— 汉堡：两笔，不用图标字体 —— */
+.nav-toggle {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+.nav-burger {
+  display: none;
+  position: relative;
+  width: 2.4rem;
+  height: 2.4rem;
+  cursor: pointer;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-1);
+}
+
+.nav-burger span {
+  position: absolute;
+  left: 50%;
+  width: 15px;
+  height: 1px;
+  background: var(--paper-2);
+  transform: translateX(-50%);
+  transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+
+.nav-burger span:nth-child(1) {
+  top: 40%;
+}
+
+.nav-burger span:nth-child(2) {
+  top: 60%;
+}

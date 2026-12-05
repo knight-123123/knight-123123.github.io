@@ -1,45 +1,57 @@
 ---
 layout: default
-title: 博客文章列表
+title: 全部文章
 ---
-<div class="page-header">
-  <h1>最新文章</h1>
-  <p>探索所有最新的文章和教程</p>
-</div>
 
-<ul class="post-list">
-  {% for post in site.posts %}
-    <li class="post-item">
-      <div class="post-card">
-        <h2 class="post-title">
-          <a class="post-title-link" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+{% assign total = site.posts | size %}
+
+<div class="container">
+  <header class="page-head">
+    <p class="kicker">
+      <span class="kicker__rule" aria-hidden="true"></span>
+      Archive
+    </p>
+    <div class="page-head__row">
+      <h1>全部文章</h1>
+      <span class="ghost-num" aria-hidden="true">{{ total | prepend: "0" | slice: -2, 2 }}</span>
+    </div>
+    <p class="page-head__lede">共 {{ total }} 篇，按时间从新到旧排列。每篇都留了完整的过程，而不只是答案。</p>
+  </header>
+
+  {% assign posts_by_year = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
+  <div class="archive">
+    {% for year in posts_by_year %}
+      <section class="archive__year">
+        <h2 class="archive__year-label">
+          {{ year.name }}
+          <em>{{ year.items | size }} 篇</em>
         </h2>
-        <div class="post-meta">
-          <span class="meta-item">
-            <i class="far fa-calendar-alt"></i>
-            {{ post.date | date: "%Y-%m-%d" }}
-          </span>
-          {% assign author = site.authors | where: 'short_name', post.author | first %}
-          {% if author %}
-            <span class="meta-item">
-              <i class="far fa-user"></i>
-              <a href="{{ author.url | relative_url }}">{{ author.name }}</a>
-            </span>
-          {% endif %}
-          {% if post.categories.size > 0 %}
-            <span class="meta-item">
-              <i class="far fa-folder-open"></i>
-              {% for category in post.categories %}
-                <a href="{{ "/categories.html" | relative_url }}#{{ category | slugify }}">{{ category }}</a>{% unless forloop.last %}, {% endunless %}
-              {% endfor %}
-            </span>
-          {% endif %}
+
+        <div class="archive__items">
+          {% for post in year.items %}
+            {% assign chars = post.content | strip_html | strip_newlines | size %}
+            <article class="archive__item">
+              <a class="archive__link" href="{{ post.url | relative_url }}">
+                <div class="archive__thumb">
+                  {% include plate.html seed=post.title uid=forloop.index label=post.title mini=true %}
+                </div>
+                <div class="archive__body">
+                  <h3 class="archive__title">{{ post.title }}</h3>
+                  <p class="archive__excerpt">{{ post.excerpt | strip_html | strip_newlines | truncate: 120 }}</p>
+                  <div class="archive__meta">
+                    <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
+                    {% for category in post.categories %}
+                      <span>{{ category }}</span>
+                    {% endfor %}
+                    <span>{{ chars | divided_by: 400 | plus: 1 }} 分钟阅读</span>
+                  </div>
+                </div>
+                <span class="archive__arrow" aria-hidden="true">→</span>
+              </a>
+            </article>
+          {% endfor %}
         </div>
-        <div class="post-excerpt">
-          {{ post.excerpt | strip_html | strip_newlines | truncatewords: 32 }}
-        </div>
-        <a class="read-more" href="{{ post.url | relative_url }}">阅读更多</a>
-      </div>
-    </li>
-  {% endfor %}
-</ul>
+      </section>
+    {% endfor %}
+  </div>
+</div>

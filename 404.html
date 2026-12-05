@@ -5,13 +5,20 @@ permalink: /404.html
 sitemap: false
 description: 你要找的页面不在了，可能已经改名或删除。
 ---
-<div class="page-header">
-  <h1>404 · 页面不存在</h1>
-  <p>你要找的页面不在了，可能已经改名、被删除，或者链接本身有笔误。</p>
-</div>
 
-<p class="not-found-actions">
-  <a class="btn" href="{{ "/" | relative_url }}">返回首页</a>
-  <a class="btn" href="{{ "/blog.html" | relative_url }}">全部文章</a>
-  <a class="btn" href="{{ "/categories.html" | relative_url }}">按分类浏览</a>
-</p>
+<div class="container">
+  <div class="not-found">
+    <p class="kicker not-found__kicker">
+      <span class="kicker__dot" aria-hidden="true"></span>
+      error 404
+    </p>
+    <p class="not-found__code" aria-hidden="true">404</p>
+    <h1>这条路走不通了</h1>
+    <p class="not-found__text">你要找的页面不在了——可能已经改名、被删除，或者链接本身有个笔误。</p>
+    <div class="not-found__actions">
+      <a class="btn btn--ember" href="{{ "/" | relative_url }}">回到首页</a>
+      <a class="btn btn--ghost" href="{{ "/blog.html" | relative_url }}">全部文章</a>
+      <a class="btn btn--ghost" href="{{ "/categories.html" | relative_url }}">按分类浏览</a>
+    </div>
+  </div>
+</div>
