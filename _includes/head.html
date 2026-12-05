@@ -112,19 +112,18 @@
         {% endif %}
 
     {%- comment -%}
-      第三方 CSS 一律改成「非阻塞」加载：
-      fonts.googleapis.com 在国内经常被墙/超时，而 <link rel="stylesheet"> 会阻塞渲染，
-      表现就是页面白屏好几秒、连底部脚本都执行不了。
-      用 media="print" + onload 切回 all 的写法，既保留原字体，又不拖住首屏。
+      衬线标题字体改为自托管：assets/css/fonts.css + assets/fonts/noto-serif-sc/*.woff2
+      （Noto Serif SC 的 Google Fonts 分片版，每个 @font-face 带 unicode-range，
+       浏览器只下载当前页面实际用到的几片）。不再请求 fonts.googleapis.com，
+       因此国内不会因它超时而拖住首屏，也不会缺字。
+      正文不再依赖远程 Noto Sans SC，直接走系统无衬线字体（苹方 / 微软雅黑），
+      在屏幕上比 Noto Sans SC 更耐看，也省下几 MB。
+      Font Awesome 是图标字体，仍从 cdnjs 以非阻塞方式加载。
     {%- endcomment -%}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap"
-          rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="{{ "/assets/css/fonts.css" | relative_url }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
           media="print" onload="this.media='all'">
     <noscript>
-      <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     </noscript>
     <link rel="stylesheet" href="{{ "/assets/css/styles.css" | relative_url }}?v={{ site.time | date: '%s' }}">

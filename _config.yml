@@ -57,3 +57,4 @@ sass:
 exclude:
   - staff.html
   - README.md
+  - tools   # 字体下载脚本，不需要发布
