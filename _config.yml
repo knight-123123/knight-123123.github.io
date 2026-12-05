@@ -22,7 +22,6 @@ kramdown:
 
 plugins:
   - jekyll-sitemap
-  - jekyll-feed
 
 # 集合
 collections:

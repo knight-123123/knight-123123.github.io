@@ -313,13 +313,8 @@
 
 .side__block:last-child {
   margin-bottom: 0;
-  padding: 1.35rem 1.3rem;
-  border: 1px solid var(--line-2);
-  background: linear-gradient(
-    160deg,
-    rgba(228, 116, 63, 0.09),
-    rgba(17, 11, 12, 0.5)
-  );
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .side__title {
