@@ -464,7 +464,7 @@
 }
 
 /* —— 矮屏（横屏手机）：首屏只用文字，字号整体收一档 —— */
-@media (max-width: 900px) and (max-height: 640px) {
+@media (max-width: 900px) and (max-height: 560px) {
   .hero {
     padding-top: 0.7rem;
   }
