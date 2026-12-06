@@ -147,6 +147,28 @@ button {
   transform: none;
 }
 
+/* —— 平滑滚动（Lenis）需要的基础样式 —— */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
 /* —— 按钮：印刷品一样硬朗，只有主按钮上色 —— */
 .btn {
   display: inline-flex;

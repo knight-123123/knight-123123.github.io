@@ -2,19 +2,24 @@
    首页：首屏「书页」版式 + 本期封面 + 文章索引 + 边栏
    ========================================================================== */
 
-/* —— 首屏 —— */
+/* —— 首屏：正好占满一屏（整屏锁定由 assets/js/scroll.js 负责） —— */
 .hero {
   position: relative;
-  padding-top: clamp(2.5rem, 7vh, 5.5rem);
-  padding-bottom: clamp(1.5rem, 4vh, 3rem);
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100svh - var(--header-h));
+  padding-top: clamp(1.75rem, 4.5vh, 3rem);
+  padding-bottom: clamp(1.25rem, 3vh, 2rem);
 }
 
 .hero__inner {
+  flex: 1 1 auto;
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
   align-items: center;
   gap: clamp(2rem, 5vw, 4.5rem);
-  min-height: clamp(30rem, 68vh, 42rem);
+  min-height: 0;
 }
 
 .hero__copy {
