@@ -88,6 +88,8 @@
     var dist = y - from;
     var token = ++tweenToken;
     var root = document.documentElement;
+    /* rAF 的时间戳是毫秒，外部传进来的是秒 */
+    var dur = Math.max(1, (duration || 0.5) * 1000);
     /* html 上有 scroll-behavior:smooth，逐帧 scrollTo 会被它再动画一次，
        这里临时关掉，让 tween 自己掌握每一帧 */
     var prevBehavior = root.style.scrollBehavior;
@@ -113,7 +115,7 @@
         return;
       }
       if (!start) start = now;
-      var p = Math.min(1, (now - start) / duration);
+      var p = Math.min(1, (now - start) / dur);
       window.scrollTo(0, from + dist * easeInOutCubic(p));
       if (p < 1) {
         window.requestAnimationFrame(step);
@@ -148,7 +150,7 @@
     }
 
     snapping = true;
-    tweenTo(target, 0.42, function () {
+    tweenTo(target, 0.85, function () {
       snapping = false;
     });
   }
@@ -178,11 +180,21 @@
   function flipTo(target) {
     if (snapping) return;
     snapping = true;
-    holdUntil = Date.now() + 700;
+    holdUntil = Date.now() + 1200;
     touchDir = target > 0 ? 1 : -1;
-    tweenTo(target, 0.46, function () {
+    tweenTo(target, 0.85, function () {
       snapping = false;
     });
+  }
+
+  /* 松手/翻页时把阻尼位移收回去 */
+  function heroRelease() {
+    if (!hero) return;
+    hero.style.transition = "transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)";
+    hero.style.transform = "";
+    window.setTimeout(function () {
+      if (hero) hero.style.transition = "";
+    }, 320);
   }
 
   function onHeroTouchStart(event) {
@@ -211,40 +223,36 @@
     dragY = dragStartY - point.clientY; /* 手指往上为正 */
     /* 往哪个方向拉，首屏就往哪个方向让一点，松手再弹回或翻页 */
     heroShift(-dragY * 0.3);
+
+    /* 滑够了就立刻翻，不等松手 —— 和滚轮一样，第一下就开始走 */
+    if (dragY > threshold) {
+      dragging = false;
+      heroRelease();
+      flipTo(heroEnd);
+    }
   }
 
   function onHeroTouchEnd() {
     if (!dragging) return;
     dragging = false;
 
-    /* 让位移带着过渡弹回去，再决定翻不翻 */
-    if (hero) {
-      hero.style.transition = "transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)";
-      hero.style.transform = "";
-    }
+    heroRelease();
 
-    if (dragY > threshold) {
-      flipTo(heroEnd);
-    } else if (dragY < -threshold) {
+    if (dragY < -threshold) {
       flipTo(0);
     }
 
     dragY = 0;
-    window.setTimeout(function () {
-      if (hero) hero.style.transition = "";
-    }, 320);
   }
 
   function onTouchStart(event) {
+    /* 翻页动画进行中不理新的触摸，和桌面端「吞掉滚轮」保持一致 */
+    if (snapping) return;
     touching = true;
-    onHeroTouchStart(event);
-    if (snapping) {
-      snapping = false;
-      tweenToken++;
-    }
     clearTimeout(snapTimer);
     lastY = window.pageYOffset;
     touchDir = 0;
+    onHeroTouchStart(event);
   }
 
   function onTouchMove(event) {
@@ -252,6 +260,7 @@
   }
 
   function onTouchEnd() {
+    if (!touching) return;
     touching = false;
     onHeroTouchEnd();
     armSnap();
