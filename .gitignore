@@ -13,3 +13,6 @@ vendor/bundle/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Jekyll incremental build metadata
+.jekyll-metadata
