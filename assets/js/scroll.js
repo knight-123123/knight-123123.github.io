@@ -166,6 +166,7 @@
   var dragStartY = 0;
   var dragY = 0;
   var dragging = false;
+  var threshold = 36;
 
   function heroShift(px) {
     if (!hero) return;
@@ -193,6 +194,10 @@
     dragging = true;
     dragStartY = point.clientY;
     dragY = 0;
+    /* 从按钮/链接上开始的触摸，多半是想点它，要求滑动得更明确才翻页 */
+    threshold = event.target && event.target.closest && event.target.closest("a, button")
+      ? 64
+      : 36;
     clearTimeout(snapTimer);
     tweenToken++; /* 打断还在跑的吸附 */
     snapping = false;
@@ -218,9 +223,9 @@
       hero.style.transform = "";
     }
 
-    if (dragY > 26) {
+    if (dragY > threshold) {
       flipTo(heroEnd);
-    } else if (dragY < -26) {
+    } else if (dragY < -threshold) {
       flipTo(0);
     }
 
