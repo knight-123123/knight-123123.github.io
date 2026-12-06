@@ -131,7 +131,7 @@
   display: block;
   width: 1px;
   height: 2.4rem;
-  background: linear-gradient(180deg, var(--ember), transparent);
+  background: linear-gradient(180deg, var(--accent), transparent);
   transform-origin: top;
   animation: scroll-hint 2.4s ease-in-out infinite;
 }
@@ -172,7 +172,7 @@
 }
 
 .feature__title a:hover {
-  color: var(--ember-hot);
+  color: var(--accent-hot);
 }
 
 .feature__excerpt {
@@ -285,12 +285,12 @@
 }
 
 .post-row__link:hover .post-row__title {
-  color: var(--ember-hot);
+  color: var(--accent-hot);
 }
 
 .post-row__link:hover .post-row__arrow {
   transform: translateX(5px);
-  color: var(--ember);
+  color: var(--accent);
 }
 
 .list-foot {
@@ -334,7 +334,7 @@
   content: "";
   width: 1rem;
   height: 1px;
-  background: var(--ember);
+  background: var(--accent);
 }
 
 .side__text {

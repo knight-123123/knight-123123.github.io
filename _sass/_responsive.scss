@@ -145,7 +145,7 @@
   }
 
   .nav__link.is-current {
-    color: var(--ember-hot);
+    color: var(--accent-hot);
   }
 
   .nav-toggle:checked ~ .nav {
@@ -321,7 +321,7 @@
     transition-duration: 0.001ms !important;
   }
 
-  .scene__ember,
+  .scene__accent,
   .scene__threads,
   .scene__motes i,
   .hero__scroll i {

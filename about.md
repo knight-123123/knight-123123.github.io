@@ -40,7 +40,7 @@ title: 关于
 </div>
 
 <aside class="about__aside">
-{% include plate.html seed="关于我 周洲有" uid="ab" variant=1 label="plate iii · 自序" %}
+{% include plate.html seed="关于我 周洲有" uid="ab" variant=1 label="PLATE III" %}
 
 <dl class="fact-list">
 <div>
@@ -54,10 +54,6 @@ title: 关于
 <div>
 <dt>GitHub</dt>
 <dd><a href="https://github.com/knight-123123" rel="noopener">knight-123123</a></dd>
-</div>
-<div>
-<dt>主题</dt>
-<dd>丝之歌 · 余烬</dd>
 </div>
 </dl>
 </aside>

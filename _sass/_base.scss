@@ -109,7 +109,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ember);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: var(--r-1);
 }
@@ -135,7 +135,7 @@ button {
   left: 0.6rem;
   z-index: 999;
   padding: 0.6rem 1rem;
-  background: var(--ember);
+  background: var(--accent);
   color: #150a08;
   font-size: var(--t-sm);
   border-radius: var(--r-1);
@@ -166,16 +166,16 @@ button {
     transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 
-.btn--ember {
-  background: linear-gradient(180deg, #ef8450, var(--ember) 55%, var(--ember-deep));
+.btn--accent {
+  background: linear-gradient(180deg, #ef8450, var(--accent) 55%, var(--accent-deep));
   color: #170a07;
   font-weight: 700;
   box-shadow: 0 10px 30px -14px rgba(228, 116, 63, 0.65),
     inset 0 1px 0 rgba(255, 232, 210, 0.35);
 }
 
-.btn--ember:hover {
-  background: linear-gradient(180deg, #f7ab68, var(--ember-hot) 55%, var(--ember));
+.btn--accent:hover {
+  background: linear-gradient(180deg, #f7ab68, var(--accent-hot) 55%, var(--accent));
   transform: translateY(-2px);
   box-shadow: 0 16px 38px -14px rgba(228, 116, 63, 0.8),
     inset 0 1px 0 rgba(255, 240, 224, 0.45);
@@ -187,7 +187,7 @@ button {
 }
 
 .btn--ghost:hover {
-  border-color: var(--ember-line);
+  border-color: var(--accent-line);
   color: var(--paper);
   background: rgba(228, 116, 63, 0.07);
   transform: translateY(-2px);
@@ -215,8 +215,8 @@ button {
 }
 
 .tag:hover {
-  color: var(--ember-hot);
-  border-color: var(--ember-line);
+  color: var(--accent-hot);
+  border-color: var(--accent-line);
   background: rgba(228, 116, 63, 0.08);
 }
 
@@ -256,14 +256,14 @@ button {
 }
 
 .prose a {
-  color: var(--ember-hot);
+  color: var(--accent-hot);
   border-bottom: 1px solid rgba(228, 116, 63, 0.4);
   padding-bottom: 0.06em;
 }
 
 .prose a:hover {
   color: #ffd0a6;
-  border-bottom-color: var(--ember-hot);
+  border-bottom-color: var(--accent-hot);
 }
 
 .prose h2 {
@@ -282,7 +282,7 @@ button {
   left: 0;
   width: 2.6rem;
   height: 1px;
-  background: var(--ember);
+  background: var(--accent);
   box-shadow: 0 0 12px rgba(228, 116, 63, 0.5);
 }
 
@@ -308,7 +308,7 @@ button {
   content: "◆";
   margin-right: 0.55em;
   font-size: 0.62em;
-  color: var(--ember);
+  color: var(--accent);
   vertical-align: 0.12em;
 }
 
@@ -330,7 +330,7 @@ button {
 }
 
 .prose li::marker {
-  color: var(--ember-deep);
+  color: var(--accent-deep);
 }
 
 .prose ul > li::marker {
@@ -340,7 +340,7 @@ button {
 .prose blockquote {
   margin: 1.9em 0;
   padding: 1.1rem 1.5rem;
-  border-left: 2px solid var(--ember);
+  border-left: 2px solid var(--accent);
   background: linear-gradient(
     90deg,
     rgba(228, 116, 63, 0.09),
@@ -501,7 +501,7 @@ div.highlighter-rouge pre {
 .highlight .nf,
 .highlight .fm,
 .highlight .nd {
-  color: var(--ember-hot);
+  color: var(--accent-hot);
 }
 
 .highlight .nc,

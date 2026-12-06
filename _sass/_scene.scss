@@ -1,6 +1,6 @@
 /* ==========================================================================
-   场景：余烬之光
-   美术逻辑 = 单一光源（底部余烬）+ 剪影（暗于光源之物）+ 空气（雾、尘、颗粒）
+   场景：底部的暖光
+   美术逻辑 = 单一光源（底部橙光）+ 剪影（暗于光源之物）+ 空气（雾、尘、颗粒）
    全部为原创绘制，不含任何游戏美术素材
    ========================================================================== */
 
@@ -40,8 +40,8 @@
     linear-gradient(178deg, #0c0708 0%, #120b0b 36%, #0d0808 62%, #070304 100%);
 }
 
-/* —— 第二层：余烬。缓慢呼吸的主光源 —— */
-.scene__ember {
+/* —— 第二层：主光源。缓慢呼吸的一团暖光 —— */
+.scene__accent {
   position: absolute;
   left: 50%;
   bottom: -30vh;
@@ -56,10 +56,10 @@
     transparent 72%
   );
   filter: blur(18px);
-  animation: ember-breathe 13s ease-in-out infinite;
+  animation: accent-breathe 13s ease-in-out infinite;
 }
 
-@keyframes ember-breathe {
+@keyframes accent-breathe {
   0%,
   100% {
     opacity: 0.62;

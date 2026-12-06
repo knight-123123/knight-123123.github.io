@@ -9,7 +9,7 @@
     label   图注
     mini    true 时输出小尺寸简化版（用于列表缩略图）
 {%- endcomment -%}
-{%- assign seed = include.seed | default: "ember" -%}
+{%- assign seed = include.seed | default: "plate" -%}
 {%- assign uid = include.uid | default: "0" -%}
 {%- assign n = seed | size -%}
 
@@ -17,7 +17,7 @@
   {%- assign cx = n | times: 31 | plus: 7 | modulo: 60 | plus: 120 -%}
   <figure class="plate plate--mini{% if include.class %} {{ include.class }}{% endif %}">
     <div class="plate__art">
-      <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="{{ include.label | default: '余烬版画' }}">
+      <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="{{ include.label | default: '原创版画' }}">
         <defs>
           <radialGradient id="pmini{{ uid }}">
             <stop offset="0" stop-color="#ffcfa4" stop-opacity="0.95" />
@@ -50,7 +50,7 @@
   <figure class="plate{% if include.class %} {{ include.class }}{% endif %}">
     <div class="plate__art">
       <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" role="img"
-           aria-label="{{ include.label | default: '余烬版画' }}">
+           aria-label="{{ include.label | default: '原创版画' }}">
         <defs>
           <linearGradient id="pg{{ uid }}" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#0a0506" />
@@ -147,8 +147,8 @@
       </svg>
     </div>
     <figcaption class="plate__cap">
-      <span>{{ include.label | default: "余烬 · plate" }}</span>
-      <b>EMBER</b>
+      <span>{{ include.label | default: "PLATE" }}</span>
+      <b>ZZY</b>
     </figcaption>
   </figure>
 {%- endif -%}

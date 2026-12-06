@@ -32,7 +32,7 @@
 .footer-mark span {
   width: 6px;
   height: 6px;
-  background: var(--ember);
+  background: var(--accent);
   transform: rotate(45deg);
   box-shadow: 0 0 12px 1px rgba(228, 116, 63, 0.6);
 }
@@ -75,7 +75,7 @@
 
 .footer-links a:hover,
 .footer-contact a:hover {
-  color: var(--ember-hot);
+  color: var(--accent-hot);
 }
 
 .footer-bottom {
@@ -124,6 +124,6 @@
 }
 
 #back-to-top:hover {
-  color: var(--ember-hot);
-  border-color: var(--ember-line);
+  color: var(--accent-hot);
+  border-color: var(--accent-line);
 }

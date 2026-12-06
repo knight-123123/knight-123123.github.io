@@ -50,7 +50,7 @@
 }
 
 .post__meta a:hover {
-  color: var(--ember-hot);
+  color: var(--accent-hot);
 }
 
 .post__meta .dot {
@@ -152,7 +152,7 @@
 }
 
 .toc__list a.is-active {
-  color: var(--ember-hot);
+  color: var(--accent-hot);
 }
 
 .toc__list a.is-active::before {
@@ -162,7 +162,7 @@
   width: 2px;
   height: 1.15rem;
   margin-top: 0.1rem;
-  background: var(--ember);
+  background: var(--accent);
   box-shadow: 0 0 10px rgba(228, 116, 63, 0.7);
 }
 
@@ -216,7 +216,7 @@
 }
 
 .post__nav-item:hover strong {
-  color: var(--ember-hot);
+  color: var(--accent-hot);
 }
 
 .post__nav-item:only-child {

@@ -29,7 +29,7 @@
   height: 100%;
 }
 
-/* —— 品牌：等宽字母 + 余烬方块，像藏书印 —— */
+/* —— 品牌：等宽字母 + 一枚强调色方块，像藏书印 —— */
 .brand {
   display: inline-flex;
   align-items: center;
@@ -53,7 +53,7 @@
   flex: none;
   width: 7px;
   height: 7px;
-  background: var(--ember);
+  background: var(--accent);
   transform: rotate(45deg);
   box-shadow: 0 0 14px 1px rgba(228, 116, 63, 0.6);
 }
@@ -100,7 +100,7 @@
   bottom: 0;
   width: 0;
   height: 1px;
-  background: var(--ember);
+  background: var(--accent);
   box-shadow: 0 0 8px rgba(228, 116, 63, 0.6);
   transition: width var(--dur) var(--ease);
 }
@@ -121,14 +121,14 @@
   width: 100%;
 }
 
-/* —— 阅读进度：只在滚动时可见的一条余烬线 —— */
+/* —— 阅读进度：只在滚动时可见的一条细线 —— */
 .scroll-progress {
   position: absolute;
   left: 0;
   bottom: -1px;
   height: 1px;
   width: 0;
-  background: linear-gradient(90deg, var(--ember-deep), var(--ember-hot));
+  background: linear-gradient(90deg, var(--accent-deep), var(--accent-hot));
   box-shadow: 0 0 10px rgba(228, 116, 63, 0.75);
   transition: width 0.1s linear;
 }

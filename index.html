@@ -23,7 +23,7 @@ layout: default
       </p>
 
       <div class="hero__actions rise-2">
-        <a class="btn btn--ember" href="{{ "/blog.html" | relative_url }}">开始阅读</a>
+        <a class="btn btn--accent" href="{{ "/blog.html" | relative_url }}">开始阅读</a>
         <a class="arrow-link" href="{{ "/about.html" | relative_url }}">关于我</a>
       </div>
     </div>
@@ -31,7 +31,7 @@ layout: default
     <figure class="hero__plate plate plate--tall rise-3">
       <div class="plate__art">
         <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" role="img"
-             aria-label="原创插画：余烬之下的哥特拱门与剪影">
+             aria-label="原创插画：拱门与柱列剪影">
           <defs>
             <linearGradient id="hpb" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stop-color="#0a0506" />
@@ -100,8 +100,8 @@ layout: default
         </svg>
       </div>
       <figcaption class="plate__cap">
-        <span>余烬 · plate i</span>
-        <b>EMBER</b>
+        <span>PLATE I</span>
+        <b>ZZY</b>
       </figcaption>
     </figure>
   </div>
@@ -134,7 +134,7 @@ layout: default
     {% assign featured_chars = featured.content | strip_html | strip_newlines | size %}
     <section class="feature" id="featured">
       <div class="feature__copy">
-        <p class="kicker kicker--ember">
+        <p class="kicker kicker--accent">
           <span class="kicker__dot" aria-hidden="true"></span>
           本期封面 · featured
         </p>
@@ -155,7 +155,7 @@ layout: default
       </div>
 
       <div class="feature__art">
-        {% include plate.html seed=featured.title uid="f1" variant=2 label=featured.title %}
+        {% include plate.html seed=featured.title uid="f1" variant=2 label="PLATE II" %}
       </div>
     </section>
   {% endif %}
