@@ -47,21 +47,66 @@
   }
 }
 
-/* —— 900：首屏与本期封面改为上下叠，版画居中 —— */
+/* —— 900：首屏改为竖排，并按「正好一屏」重新分配高度 —— */
 @media (max-width: 900px) {
-  .hero__inner {
-    grid-template-columns: minmax(0, 1fr);
+  /* 高度写死成一屏：手机上是 100svh（地址栏展开时的高度），
+     内容再满也不会把首屏撑出屏幕外 */
+  .hero {
+    height: calc(100vh - var(--header-h));
+    height: calc(100svh - var(--header-h));
     min-height: 0;
-    gap: 2.6rem;
+    padding-top: clamp(1rem, 3vh, 2rem);
+    padding-bottom: calc(clamp(0.85rem, 2.4vh, 1.5rem) + env(safe-area-inset-bottom));
+  }
+
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: 0;
+    gap: clamp(1rem, 3vh, 1.9rem);
   }
 
   .hero__copy {
-    max-width: 40rem;
+    flex: none;
+    max-width: 100%;
   }
 
+  .hero__lede {
+    max-width: 34rem;
+    margin-top: 1.25rem;
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  .hero__actions {
+    margin-top: 1.5rem;
+    gap: 1.4rem;
+  }
+
+  /* 版画吃掉正文剩下的高度：屏幕高就大一点，屏幕矮就小一点，
+     首屏因此永远刚好是一屏，不会把计数栏切掉 */
   .hero__plate {
+    flex: 1 1 0;
+    height: auto;
+    width: auto;
+    min-height: 6.5rem;
+    max-height: min(26rem, 52vh);
+    aspect-ratio: 3 / 4;
+    align-self: center;
     justify-self: center;
-    height: clamp(17rem, 36vh, 22rem);
+  }
+
+  /* 特别矮的屏幕（横屏手机、老小屏）：插画退场，首屏回到纯文字 */
+  @media (max-height: 640px) {
+    .hero__plate {
+      display: none;
+    }
+
+    .hero__inner {
+      justify-content: center;
+    }
   }
 
   .feature {
@@ -91,7 +136,7 @@
   }
 }
 
-/* —— 860：移动端导航改为从书眉下滑的透明面板 —— */
+/* —— 860：移动端导航改为覆盖整屏的「书封」面板 —— */
 @media (max-width: 860px) {
   :root {
     --header-h: 3.9rem;
@@ -99,45 +144,76 @@
 
   .nav-burger {
     display: block;
+    width: 2.75rem;
+    height: 2.75rem;
   }
 
+  /* 面板铺满书眉之下的整块屏幕，而不是一小条下拉 */
   .nav {
-    position: absolute;
-    top: 100%;
-    left: 0;
+    position: fixed;
+    top: var(--header-h);
     right: 0;
-    padding: 0.4rem var(--gutter) 1.2rem;
-    background: rgba(9, 5, 6, 0.97);
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: clamp(1.2rem, 5vh, 2.6rem) var(--gutter)
+      calc(1.6rem + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(110% 60% at 82% 0%, rgba(228, 116, 63, 0.1), transparent 60%),
+      rgba(7, 4, 5, 0.965);
     border-bottom: 1px solid var(--line-2);
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(22px) saturate(120%);
+    backdrop-filter: blur(22px) saturate(120%);
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-8px);
+    transform: translateY(-6px);
     transition: opacity var(--dur) var(--ease),
       transform var(--dur) var(--ease), visibility var(--dur) var(--ease);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
 
   .nav__list {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
+    width: 100%;
+    counter-reset: navitem;
   }
 
   .nav__list li {
     border-bottom: 1px solid var(--line);
+    counter-increment: navitem;
   }
 
-  .nav__list li:last-child {
-    border-bottom: 0;
+  .nav__list li:first-child {
+    border-top: 1px solid var(--line);
   }
 
   .nav__link {
-    display: block;
-    padding: 0.95rem 0.15rem;
-    font-size: 0.95rem;
-    letter-spacing: 0.08em;
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1.05rem 0.1rem;
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    letter-spacing: 0.04em;
     color: var(--paper-2);
+  }
+
+  /* 菜单项编号：像书页边上的行号 */
+  .nav__link::before {
+    content: counter(navitem, decimal-leading-zero);
+    flex: none;
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    color: var(--paper-5);
+    transform: translateY(-0.15em);
   }
 
   .nav__link::after {
@@ -146,6 +222,44 @@
 
   .nav__link.is-current {
     color: var(--accent-hot);
+  }
+
+  .nav__link.is-current::before {
+    color: var(--accent);
+  }
+
+  /* 面板底部的落款，撑起整屏的空白 */
+  .nav::after {
+    content: "算法 · 工程 · 笔记 — est. 2024";
+    margin-top: auto;
+    padding-top: 2.4rem;
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    color: var(--paper-5);
+  }
+
+  /* 菜单打开时锁住底下的页面 */
+  html.nav-open,
+  body.nav-open {
+    overflow: hidden;
+  }
+
+  /* 页眉在手机上随滚动收起，给正文让高度 */
+  .site-header {
+    transition: top 0.34s var(--ease), background var(--dur) var(--ease),
+      border-color var(--dur) var(--ease),
+      -webkit-backdrop-filter var(--dur) var(--ease),
+      backdrop-filter var(--dur) var(--ease);
+  }
+
+  .site-header.is-hidden {
+    top: calc(-1 * var(--header-h));
+  }
+
+  /* 触控目标补到 44px，但视觉位置不动 */
+  .brand {
+    padding-block: 0.6rem;
   }
 
   .nav-toggle:checked ~ .nav {
@@ -190,17 +304,48 @@
   }
 }
 
-/* —— 720：只留一列 —— */
+/* —— 720：只留一列，首屏底栏压成一行 —— */
 @media (max-width: 720px) {
   .hero__rail {
-    flex-wrap: wrap;
-    row-gap: 1.2rem;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
   }
 
+  .hero__stat {
+    gap: 0.4rem;
+    white-space: nowrap;
+  }
+
+  .hero__stat b {
+    font-size: 1.15rem;
+  }
+
+  .hero__stat span {
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+  }
+
+  .hero__stat + .hero__stat {
+    padding-left: 0.85rem;
+  }
+
+  /* 触控设备上「向下浏览」整块可点，高度补到 44 */
   .hero__scroll {
-    width: 100%;
-    margin-left: 0;
-    order: 5;
+    order: 0;
+    width: auto;
+    margin-left: auto;
+    gap: 0.5rem;
+    padding: 0.55rem 0 0.55rem 0.6rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    white-space: nowrap;
+  }
+
+  .hero__scroll i {
+    height: 1.1rem;
   }
 
   .side {
@@ -249,11 +394,21 @@
     gap: 0.35rem 1rem;
   }
   .hero__title {
-    font-size: clamp(2.3rem, 10.5vw, 3rem);
+    margin-top: 1.15rem;
+    font-size: clamp(2.4rem, 11.2vw, 3.05rem);
+    letter-spacing: 0.01em;
   }
 
   .hero__title-sm {
-    letter-spacing: 0.24em;
+    margin-bottom: 0.45rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.28em;
+  }
+
+  .hero__lede {
+    margin-top: 1.1rem;
+    font-size: 0.96rem;
+    line-height: 1.78;
   }
 
   .hero__break {
@@ -261,7 +416,8 @@
   }
 
   .hero__actions {
-    gap: 1.2rem;
+    margin-top: 1.35rem;
+    gap: 1.1rem 1.4rem;
     flex-wrap: wrap;
   }
 
@@ -302,8 +458,143 @@
   }
 
   .footer-bottom {
-    font-size: 0.62rem;
+    font-size: 0.67rem;
     letter-spacing: 0.1em;
+  }
+}
+
+/* —— 矮屏（横屏手机）：首屏只用文字，字号整体收一档 —— */
+@media (max-width: 900px) and (max-height: 640px) {
+  .hero {
+    padding-top: 0.7rem;
+  }
+
+  .hero__inner {
+    justify-content: center;
+    gap: 0.6rem;
+  }
+
+  .hero__title {
+    margin-top: 0.5rem;
+    font-size: clamp(1.85rem, 5.4vw, 2.7rem);
+  }
+
+  .hero__title-sm {
+    margin-bottom: 0.28rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.26em;
+  }
+
+  .hero__lede {
+    margin-top: 0.8rem;
+    max-width: 40rem;
+    font-size: 0.88rem;
+    line-height: 1.62;
+  }
+
+  .hero__actions {
+    margin-top: 0.95rem;
+  }
+
+  .hero__rail {
+    margin-top: 0.6rem;
+    padding-top: 0.6rem;
+  }
+}
+
+/* —— 触屏：所有可点区域的点按高度补到 44px —— */
+@media (max-width: 860px) {
+  /* 只向上加内边距：文字和下划线的视觉位置不变，点按范围变大 */
+  .arrow-link {
+    min-height: 44px;
+    padding-top: 0.6rem;
+  }
+
+  .hero__scroll {
+    min-height: 44px;
+  }
+
+  .brand {
+    min-height: 44px;
+  }
+
+  .tag {
+    padding: 0.44rem 0.8rem;
+  }
+
+  .footer-contact a,
+  .footer-links a,
+  .footer-bottom a {
+    display: inline-block;
+    padding-block: 0.55rem;
+  }
+
+  #back-to-top {
+    bottom: calc(clamp(1rem, 3vw, 2rem) + env(safe-area-inset-bottom));
+    width: 2.9rem;
+    height: 2.9rem;
+  }
+
+  .brand,
+  .nav__link,
+  .hero__scroll,
+  .arrow-link,
+  .tag {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* —— 手机正文：行距、标题层级、代码块 —— */
+@media (max-width: 620px) {
+  .prose {
+    line-height: 1.86;
+  }
+
+  .prose h2 {
+    margin-top: 2.5rem;
+    padding-top: 1.35rem;
+    font-size: 1.3rem;
+  }
+
+  .prose h3 {
+    margin-top: 1.9rem;
+    font-size: 1.1rem;
+  }
+
+  .prose pre {
+    margin: 1.5rem 0;
+    padding: 1rem 0.95rem;
+    font-size: 0.79rem;
+    line-height: 1.72;
+    /* 代码块能横向滑：两侧的阴影只在还能滑动的那一侧出现 */
+    background-color: #0a0707;
+    background-image: linear-gradient(to right, #0a0707 30%, rgba(10, 7, 7, 0)),
+      linear-gradient(to left, #0a0707 30%, rgba(10, 7, 7, 0)),
+      radial-gradient(farthest-side at 0 50%, rgba(244, 234, 225, 0.1), transparent),
+      radial-gradient(farthest-side at 100% 50%, rgba(244, 234, 225, 0.14), transparent);
+    background-position: 0 0, 100% 0, 0 0, 100% 0;
+    background-repeat: no-repeat;
+    background-size: 40px 100%, 40px 100%, 12px 100%, 12px 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+
+  .prose-wrap {
+    padding: 1.15rem 0.95rem 1.35rem;
+  }
+
+  .post__title {
+    font-size: 1.95rem;
+  }
+}
+
+/* —— 320px 级窄屏：导航提示只留那条引导线 —— */
+@media (max-width: 359px) {
+  .hero__scroll span {
+    display: none;
+  }
+
+  .hero__scroll {
+    padding-left: 0;
   }
 }
 
