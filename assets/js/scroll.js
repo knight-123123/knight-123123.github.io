@@ -76,10 +76,11 @@
   }
 
   /* ==========================================================================
-     触屏：没有滚轮，就用「滑完吸附」做出同样的整屏翻转感
-     - 手指滑动期间完全交给原生滚动，跟随手指、不抢控制权
-     - 松手（含惯性停下）后，只要停在首屏内部，就吸到 0 或 heroEnd
-     - 往回收的方向滑，一律吸回顶部；往下滑则过半程翻到内容
+     触屏：在首屏上直接接管手势，滑一下就翻一整屏
+     - 首屏上 touch-action: none，所以拖动时页面不会自己乱跑，
+       只有一点点阻尼位移作反馈（往哪边拉就往哪边让一点）
+     - 松手后：往上滑 => 翻到内容起点；往下拉或几乎没动 => 弹回顶部
+     - 从内容往回收时用的是原生滚动，落到首屏内部也会被吸回顶部
      ========================================================================== */
 
   function tweenTo(y, duration, onDone) {
@@ -161,17 +162,93 @@
     armSnap();
   }
 
-  function onTouchStart() {
-    touching = true;
+  /* —— 首屏上的手势：拖多少给多少阻尼位移，松手决定翻还是弹回 —— */
+  var dragStartY = 0;
+  var dragY = 0;
+  var dragging = false;
+
+  function heroShift(px) {
+    if (!hero) return;
+    /* 页眉在顶部是透明的，往上顶多了会跟品牌撞在一起，所以只给一点点「让位」 */
+    var shift = Math.max(-10, Math.min(26, px));
+    hero.style.transform = shift ? "translate3d(0," + shift + "px,0)" : "";
+  }
+
+  function flipTo(target) {
+    if (snapping) return;
+    snapping = true;
+    holdUntil = Date.now() + 700;
+    touchDir = target > 0 ? 1 : -1;
+    tweenTo(target, 0.46, function () {
+      snapping = false;
+    });
+  }
+
+  function onHeroTouchStart(event) {
+    var point = event.touches && event.touches[0];
+    if (!point || event.touches.length !== 1) return;
+    if (!heroFits) return;
+    if (window.pageYOffset > 2) return; /* 只在最顶上接管 */
+
+    dragging = true;
+    dragStartY = point.clientY;
+    dragY = 0;
+    clearTimeout(snapTimer);
+    tweenToken++; /* 打断还在跑的吸附 */
     snapping = false;
-    tweenToken++; /* 打断正在跑的吸附 */
+    if (hero) hero.style.transition = "none";
+  }
+
+  function onHeroTouchMove(event) {
+    if (!dragging) return;
+    var point = event.touches && event.touches[0];
+    if (!point || event.touches.length !== 1) return;
+    dragY = dragStartY - point.clientY; /* 手指往上为正 */
+    /* 往哪个方向拉，首屏就往哪个方向让一点，松手再弹回或翻页 */
+    heroShift(-dragY * 0.3);
+  }
+
+  function onHeroTouchEnd() {
+    if (!dragging) return;
+    dragging = false;
+
+    /* 让位移带着过渡弹回去，再决定翻不翻 */
+    if (hero) {
+      hero.style.transition = "transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)";
+      hero.style.transform = "";
+    }
+
+    if (dragY > 26) {
+      flipTo(heroEnd);
+    } else if (dragY < -26) {
+      flipTo(0);
+    }
+
+    dragY = 0;
+    window.setTimeout(function () {
+      if (hero) hero.style.transition = "";
+    }, 320);
+  }
+
+  function onTouchStart(event) {
+    touching = true;
+    onHeroTouchStart(event);
+    if (snapping) {
+      snapping = false;
+      tweenToken++;
+    }
     clearTimeout(snapTimer);
     lastY = window.pageYOffset;
     touchDir = 0;
   }
 
+  function onTouchMove(event) {
+    onHeroTouchMove(event);
+  }
+
   function onTouchEnd() {
     touching = false;
+    onHeroTouchEnd();
     armSnap();
   }
 
@@ -262,10 +339,12 @@
       };
       window.requestAnimationFrame(raf);
     } else if (!reduce.matches && coarse.matches) {
-      /* 触屏：原生滚动 + 松手吸附 */
+      /* 触屏：首屏接管手势，其余交给原生滚动 + 落点吸附 */
       lastY = window.pageYOffset;
+      if (hero) hero.classList.add("hero--touch");
       window.addEventListener("scroll", onTouchScroll, { passive: true });
       window.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: true });
       window.addEventListener("touchend", onTouchEnd, { passive: true });
       window.addEventListener("touchcancel", onTouchEnd, { passive: true });
     }
